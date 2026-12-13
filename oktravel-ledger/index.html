@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>OK Travel 运营台账</title>
+<style>
+:root{--green:#14532d;--green2:#166534;--gold:#b45309;--bg:#f7f5f0;--card:#fff;--line:#e5e0d5;--txt:#1c1917;--mut:#78716c;--red:#b91c1c;--amber:#92400e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+header{background:var(--green);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{font-size:19px;letter-spacing:1px}
+header .sub{font-size:12px;opacity:.8}
+nav{display:flex;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--line);background:#fff;padding:7px 16px;border-radius:20px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--green);color:#fff;border-color:var(--green)}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+.view{display:none}.view.on{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .k{color:var(--mut);font-size:12px;margin-bottom:6px}
+.card .v{font-size:24px;font-weight:700;color:var(--green)}
+.card .v.red{color:var(--red)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:16px;margin-bottom:12px;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;white-space:nowrap}
+tr:hover td{background:#faf8f3}
+.tblwrap{overflow-x:auto}
+.tag{display:inline-block;padding:2px 9px;border-radius:11px;font-size:12px;white-space:nowrap}
+.t-own{background:#dcfce7;color:#166534}.t-plat{background:#dbeafe;color:#1d4ed8}.t-peer{background:#fef3c7;color:#92400e}
+.s-wait{background:#f5f5f4;color:#57534e}.s-ok{background:#dcfce7;color:#166534}.s-done{background:#e7e5e4;color:#44403c}.s-cancel{background:#fee2e2;color:#b91c1c}
+.p-unpaid{background:#fee2e2;color:#b91c1c}.p-part{background:#fef3c7;color:#92400e}.p-paid{background:#dcfce7;color:#166534}
+.btn{background:var(--green2);color:#fff;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+.btn:hover{background:var(--green)}
+.btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green2)}
+.btn.small{padding:4px 11px;font-size:12px;border-radius:6px}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #fecaca}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input,.toolbar select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+.toolbar .sp{flex:1}
+.conflict{background:#fef2f2;border:1px solid #fecaca;color:var(--red);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.ok-note{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.empty{color:var(--mut);text-align:center;padding:26px 0}
+dialog{border:none;border-radius:14px;padding:0;width:min(640px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:20px;overflow-y:auto;max-height:92vh}
+.dlg h3{margin-bottom:14px;color:var(--green)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fgrid label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.fgrid input,.fgrid select,.fgrid textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit}
+.full{grid-column:1/-1}
+.dlg .foot{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bar-row .lb{width:86px;color:var(--mut)}
+.bar{flex:1;height:16px;background:#f5f0e6;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green2)}
+.bar i.gold{background:var(--gold)}.bar i.blue{background:#2563eb}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sample{color:var(--gold);font-size:11px;border:1px solid #fcd34d;padding:0 5px;border-radius:8px;margin-left:5px}
+body.emp .boss-only{display:none!important}
+.modebtn{background:#fff;color:var(--green);border:1px solid #fff;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.modebtn.emp{background:var(--gold);color:#fff;border-color:var(--gold)}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}.card .v{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>OK Travel 运营台账</h1><div class="sub">订单 · 派车 · 车辆 · 司机 · 财务 — 数据保存在本机浏览器</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="modebtn" id="modeBtn" onclick="toggleMode()">老板模式</button>
+    <button class="btn ghost boss-only" onclick="setPIN()">设置PIN</button>
+    <button class="btn ghost boss-only" onclick="exportJSON()">导出备份</button>
+    <button class="btn ghost boss-only" onclick="document.getElementById('imp').click()">导入备份</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(this)">
+    <button class="btn ghost boss-only" onclick="exportCSV()">导出CSV</button>
+  </div>
+</header>
+<nav id="nav">
+  <button data-v="dash" class="on">总览</button>
+  <button data-v="orders">订单管理</button>
+  <button data-v="dispatch">派车视图</button>
+  <button data-v="vehicles">车辆管理</button>
+  <button data-v="drivers">司机管理</button>
+  <button data-v="finance" class="boss-only">财务汇总</button>
+</nav>
+<main>
+  <section class="view on" id="v-dash">
+    <div class="cards" id="dashCards"></div>
+    <div id="dashConflicts"></div>
+    <div class="panel"><h2>今日订单</h2><div class="tblwrap" id="todayTbl"></div></div>
+    <div class="panel"><h2>明日订单</h2><div class="tblwrap" id="tomorrowTbl"></div></div>
+  </section>
+
+  <section class="view" id="v-orders">
+    <div class="toolbar">
+      <input type="date" id="fFrom" onchange="renderOrders()"><span>至</span><input type="date" id="fTo" onchange="renderOrders()">
+      <select id="fStatus" onchange="renderOrders()"><option value="">全部状态</option><option>待确认</option><option>已确认</option><option>已完成</option><option>已取消</option></select>
+      <select id="fSource" onchange="renderOrders()"><option value="">全部来源</option><option>自有客源</option><option>平台单</option><option>同行派单</option></select>
+      <input type="search" id="fSearch" placeholder="搜索客户/路线/电话…" oninput="renderOrders()">
+      <div class="sp"></div>
+      <button class="btn" onclick="openOrder()">＋ 新建订单</button>
+    </div>
+    <div id="orderConflicts"></div>
+    <div class="panel"><div class="tblwrap" id="orderTbl"></div></div>
+  </section>
+
+  <section class="view" id="v-dispatch">
+    <div class="toolbar"><input type="date" id="dDate" onchange="renderDispatch()"><button class="btn ghost" onclick="setDispatchToday()">回到今天</button></div>
+    <div id="dispatchConflicts"></div>
+    <div class="panel"><h2 id="dispatchTitle">派车表</h2><div class="tblwrap" id="dispatchTbl"></div></div>
+  </section>
+
+  <section class="view" id="v-vehicles">
+    <div class="toolbar"><div class="sp"></div><button class="btn" onclick="openVehicle()">＋ 新增车辆</button></div>
+    <div class="panel"><div class="tblwrap" id="vehicleTbl"></div></div>
+  </section>
+
+  <section class="view" id="v-drivers">
+    <div class="toolbar"><div class="sp"></div><button class="btn" onclick="openDriver()">＋ 新增司机</button></div>
+    <div class="panel"><div class="tblwrap" id="driverTbl"></div></div>
+  </section>
+
+  <section class="view boss-only" id="v-finance">
+    <div class="toolbar"><input type="month" id="finMonth" onchange="renderFinance()"></div>
+    <div class="cards" id="finCards"></div>
+    <div class="panel"><h2>按客源渠道（自有客源 vs 派单）</h2><div id="finSource"></div></div>
+    <div class="panel"><h2>未收款订单</h2><div class="tblwrap" id="finUnpaid"></div></div>
+  </section>
+</main>
+
+<dialog id="dlgOrder"><form method="dialog" class="dlg" id="orderForm">
+  <h3 id="orderDlgTitle">新建订单</h3><input type="hidden" id="o_id">
+  <div class="fgrid">
+    <div><label>日期 *</label><input type="date" id="o_date" required></div>
+    <div><label>出发时间</label><input type="time" id="o_time"></div>
+    <div><label>客户姓名 *</label><input id="o_customer" required></div>
+    <div><label>客户联系方式</label><input id="o_contact" placeholder="微信 / LINE / 电话"></div>
+    <div><label>客源渠道</label><select id="o_source"><option>自有客源</option><option>平台单</option><option>同行派单</option></select></div>
+    <div><label>人数</label><input type="number" id="o_pax" min="1" value="2"></div>
+    <div class="full"><label>路线</label><input id="o_route" placeholder="如：大阪市区 → 京都岚山 → 金阁寺"></div>
+    <div><label>上车地点</label><input id="o_pickup"></div>
+    <div><label>下车地点</label><input id="o_dropoff"></div>
+    <div><label>车辆</label><select id="o_vehicle"></select></div>
+    <div><label>司机</label><select id="o_driver"></select></div>
+    <div class="boss-only"><label>订单金额（日元）</label><input type="number" id="o_amount" min="0" step="100" value="0"></div>
+    <div class="boss-only"><label>已收定金（日元）</label><input type="number" id="o_deposit" min="0" step="100" value="0"></div>
+    <div class="boss-only"><label>付款状态</label><select id="o_pay"><option>未付款</option><option>已付定金</option><option>已付清</option></select></div>
+    <div><label>订单状态</label><select id="o_status"><option>待确认</option><option>已确认</option><option>已完成</option><option>已取消</option></select></div>
+    <div class="full"><label>备注</label><textarea id="o_notes" rows="2"></textarea></div>
+  </div>
+  <div class="foot"><button type="button" class="btn ghost" onclick="closeDlg('dlgOrder')">取消</button><button type="submit" class="btn">保存订单</button></div>
+</form></dialog>
+
+<dialog id="dlgVehicle"><form method="dialog" class="dlg" id="vehicleForm">
+  <h3 id="vehicleDlgTitle">新增车辆</h3><input type="hidden" id="veh_id">
+  <div class="fgrid">
+    <div><label>车牌 *</label><input id="veh_plate" required placeholder="なにわ 300 あ 12-34"></div>
+    <div><label>车型</label><input id="veh_model" placeholder="丰田 Alphard"></div>
+    <div><label>座位数</label><input type="number" id="veh_seats" min="1" value="7"></div>
+    <div><label>状态</label><select id="veh_status"><option>可用</option><option>维修中</option><option>停用</option></select></div>
+  </div>
+  <div class="foot"><button type="button" class="btn ghost" onclick="closeDlg('dlgVehicle')">取消</button><button type="submit" class="btn">保存</button></div>
+</form></dialog>
+
+<dialog id="dlgDriver"><form method="dialog" class="dlg" id="driverForm">
+  <h3 id="driverDlgTitle">新增司机</h3><input type="hidden" id="drv_id">
+  <div class="fgrid">
+    <div><label>姓名 *</label><input id="drv_name" required></div>
+    <div><label>电话</label><input id="drv_phone"></div>
+    <div><label>驾照</label><input id="drv_license" placeholder="二種免許"></div>
+    <div><label>状态</label><select id="drv_status"><option>在职</option><option>休假</option><option>离职</option></select></div>
+  </div>
+  <div class="foot"><button type="button" class="btn ghost" onclick="closeDlg('dlgDriver')">取消</button><button type="submit" class="btn">保存</button></div>
+</form></dialog>
+
+<script>
+"use strict";
+var KEY="oktravel-ledger-v1";
+var MODE_KEY="oktravel-ledger-mode",PIN_KEY="oktravel-ledger-pin";
+var MODE=localStorage.getItem(MODE_KEY)==="emp"?"emp":"boss";
+function isBoss(){return MODE==="boss"}
+function applyMode(){
+  document.body.classList.toggle("emp",!isBoss());
+  var b=document.getElementById("modeBtn");
+  b.textContent=isBoss()?"老板模式":"员工模式";
+  b.classList.toggle("emp",!isBoss());
+  if(!isBoss()&&document.getElementById("v-finance").classList.contains("on")){
+    document.querySelectorAll("#nav button").forEach(function(x){x.classList.toggle("on",x.dataset.v==="dash")});
+    document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-dash")});
+  }
+}
+function toggleMode(){
+  if(isBoss()){MODE="emp"}
+  else{
+    var pin=localStorage.getItem(PIN_KEY)||"";
+    if(pin&&prompt("请输入老板模式PIN")!==pin){alert("PIN不正确");return}
+    MODE="boss";
+  }
+  localStorage.setItem(MODE_KEY,MODE);applyMode();renderAll();
+}
+function setPIN(){
+  if(!isBoss())return;
+  var cur=localStorage.getItem(PIN_KEY)||"";
+  var v=prompt("设置切换到老板模式的PIN（留空则取消PIN）",cur);
+  if(v===null)return;
+  if(v.trim())localStorage.setItem(PIN_KEY,v.trim());else localStorage.removeItem(PIN_KEY);
+  alert(v.trim()?"PIN已设置":"PIN已取消");
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function todayStr(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function yen(n){return "¥"+Number(n||0).toLocaleString("ja-JP")}
+function seed(){
+  var v1=uid(),v2=uid(),d1=uid(),d2=uid();
+  return {vehicles:[
+    {id:v1,plate:"なにわ 300 あ 12-34",model:"丰田 Alphard",seats:7,status:"可用",sample:true},
+    {id:v2,plate:"大阪 500 か 56-78",model:"丰田 Hiace",seats:10,status:"可用",sample:true}],
+   drivers:[
+    {id:d1,name:"田中健",phone:"090-0000-0001",license:"二種免許",status:"在职",sample:true},
+    {id:d2,name:"李伟",phone:"090-0000-0002",license:"二種免許",status:"在职",sample:true}],
+   orders:[
+    {id:uid(),date:todayStr(0),time:"09:00",customer:"王小明",contact:"微信 wangxm",source:"自有客源",pax:4,route:"大阪 → 京都岚山 → 金阁寺",pickup:"心斋桥酒店",dropoff:"心斋桥酒店",vehicle:v1,driver:d1,amount:65000,deposit:20000,pay:"已付定金",status:"已确认",notes:"示例订单，可删除",sample:true},
+    {id:uid(),date:todayStr(1),time:"08:30",customer:"陈美玲",contact:"LINE chenml",source:"同行派单",pax:2,route:"关西机场接机 → 大阪市区",pickup:"关西机场 T1",dropoff:"难波",vehicle:v2,driver:d2,amount:18000,deposit:0,pay:"未付款",status:"已确认",notes:"示例订单，可删除",sample:true},
+    {id:uid(),date:todayStr(3),time:"10:00",customer:"Smith Family",contact:"WhatsApp +1-555-0100",source:"平台单",pax:5,route:"大阪 → 奈良 → 宇治",pickup:"梅田",dropoff:"梅田",vehicle:"",driver:"",amount:72000,deposit:72000,pay:"已付清",status:"待确认",notes:"示例订单，可删除",sample:true}]};
+}
+var DB;
+try{DB=JSON.parse(localStorage.getItem(KEY))||null}catch(e){DB=null}
+if(!DB||!DB.orders){DB=seed();save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function vehName(id){var v=DB.vehicles.find(function(x){return x.id===id});return v?v.plate+"（"+v.model+"）":"—"}
+function drvName(id){var d=DB.drivers.find(function(x){return x.id===id});return d?d.name:"—"}
+function balance(o){return Math.max(0,(+o.amount||0)-(+o.deposit||0))}
+function active(o){return o.status!=="已取消"}
+function conflicts(){
+  var out=[],list=DB.orders.filter(active);
+  for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++){
+    var a=list[i],b=list[j];
+    if(a.date!==b.date)continue;
+    var sameV=a.vehicle&&a.vehicle===b.vehicle,sameD=a.driver&&a.driver===b.driver;
+    if(!sameV&&!sameD)continue;
+    var ta=a.time||"",tb=b.time||"";
+    var overlap=(!ta||!tb)||Math.abs(toMin(ta)-toMin(tb))<240;
+    if(overlap)out.push({a:a,b:b,what:(sameV?"车辆 "+vehName(a.vehicle):"")+(sameV&&sameD?" / ":"")+(sameD?"司机 "+drvName(a.driver):"")});
+  }
+  return out;
+}
+function toMin(t){var p=t.split(":");return (+p[0])*60+(+p[1]||0)}
+function conflictHTML(list){
+  if(!list.length)return "";
+  return '<div class="conflict"><b>⚠ 派车冲突 '+list.length+' 处：</b><br>'+list.map(function(c){
+    return esc(c.a.date)+" "+esc(c.what)+" 同时安排了「"+esc(c.a.customer)+" "+esc(c.a.time||"")+"」和「"+esc(c.b.customer)+" "+esc(c.b.time||"")+"」";
+  }).join("<br>")+"</div>";
+}
+function srcTag(s){var m={"自有客源":"t-own","平台单":"t-plat","同行派单":"t-peer"};return '<span class="tag '+(m[s]||"")+'">'+esc(s)+"</span>"}
+function stTag(s){var m={"待确认":"s-wait","已确认":"s-ok","已完成":"s-done","已取消":"s-cancel"};return '<span class="tag '+(m[s]||"")+'">'+esc(s)+"</span>"}
+function payTag(s){var m={"未付款":"p-unpaid","已付定金":"p-part","已付清":"p-paid"};return '<span class="tag '+(m[s]||"")+'">'+esc(s)+"</span>"}
+function orderTable(list,actions){
+  if(!list.length)return '<div class="empty">暂无订单</div>';
+  var h="<table><tr><th>日期</th><th>客户</th><th>来源</th><th>路线</th><th>车辆 / 司机</th>"+(isBoss()?"<th>金额</th><th>尾款</th><th>付款</th>":"")+"<th>状态</th>"+(actions?"<th>操作</th>":"")+"</tr>";
+  list.forEach(function(o){
+    h+="<tr><td class='money'>"+esc(o.date)+(o.time?"<br>"+esc(o.time):"")+"</td>"
+      +"<td>"+esc(o.customer)+(o.sample?'<span class="sample">示例</span>':"")+"<br><small>"+esc(o.contact)+" · "+esc(o.pax)+"人</small></td>"
+      +"<td>"+srcTag(o.source)+"</td>"
+      +"<td>"+esc(o.route)+"<br><small>"+esc(o.pickup)+" → "+esc(o.dropoff)+"</small>"+(o.notes?"<br><small>"+esc(o.notes)+"</small>":"")+"</td>"
+      +"<td>"+esc(vehName(o.vehicle))+"<br>"+esc(drvName(o.driver))+"</td>"
+      +(isBoss()?"<td class='money'>"+yen(o.amount)+"<br><small>定金 "+yen(o.deposit)+"</small></td>"
+      +"<td class='money'>"+(balance(o)>0?"<b style='color:var(--red)'>"+yen(balance(o))+"</b>":"—")+"</td>"
+      +"<td>"+payTag(o.pay)+"</td>":"")+"<td>"+stTag(o.status)+"</td>"
+      +(actions?"<td style='white-space:nowrap'><button class='btn ghost small' onclick=\"openOrder('"+o.id+"')\">编辑</button> <button class='btn danger small' onclick=\"delOrder('"+o.id+"')\">删除</button></td>":"")
+      +"</tr>";
+  });
+  return h+"</table>";
+}
+function sorted(list){return list.slice().sort(function(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""))})}
+function renderDash(){
+  var t=todayStr(0),tm=todayStr(1),month=t.slice(0,7);
+  var today=sorted(DB.orders.filter(function(o){return o.date===t&&active(o)}));
+  var tomorrow=sorted(DB.orders.filter(function(o){return o.date===tm&&active(o)}));
+  var mOrders=DB.orders.filter(function(o){return o.date.slice(0,7)===month&&active(o)});
+  var revenue=mOrders.reduce(function(s,o){return s+(+o.amount||0)},0);
+  var own=mOrders.filter(function(o){return o.source==="自有客源"}).reduce(function(s,o){return s+(+o.amount||0)},0);
+  var unpaid=DB.orders.filter(function(o){return active(o)&&balance(o)>0});
+  var unpaidSum=unpaid.reduce(function(s,o){return s+balance(o)},0);
+  var unassigned=DB.orders.filter(function(o){return active(o)&&o.date>=t&&(!o.vehicle||!o.driver)}).length;
+  document.getElementById("dashCards").innerHTML=isBoss()
+    ?card("今日订单",today.length+" 单")+card("明日订单",tomorrow.length+" 单")
+    +card("本月营收（"+month+"）",yen(revenue))
+    +card("其中自有客源",yen(own)+(revenue?"（"+Math.round(own/revenue*100)+"%）":""))
+    +'<div class="card"><div class="k">未收尾款合计（'+unpaid.length+' 单）</div><div class="v red">'+yen(unpaidSum)+"</div></div>"
+    :card("今日订单",today.length+" 单")+card("明日订单",tomorrow.length+" 单")
+    +'<div class="card"><div class="k">待派车/司机（今日起）</div><div class="v'+(unassigned?" red":"")+'">'+unassigned+" 单</div></div>";
+  document.getElementById("dashConflicts").innerHTML=conflictHTML(conflicts());
+  document.getElementById("todayTbl").innerHTML=orderTable(today,false);
+  document.getElementById("tomorrowTbl").innerHTML=orderTable(tomorrow,false);
+}
+function card(k,v){return '<div class="card"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+"</div></div>"}
+function renderOrders(){
+  var from=document.getElementById("fFrom").value,to=document.getElementById("fTo").value;
+  var st=document.getElementById("fStatus").value,src=document.getElementById("fSource").value;
+  var q=document.getElementById("fSearch").value.trim().toLowerCase();
+  var list=DB.orders.filter(function(o){
+    if(from&&o.date<from)return false;
+    if(to&&o.date>to)return false;
+    if(st&&o.status!==st)return false;
+    if(src&&o.source!==src)return false;
+    if(q){var hay=isBoss()?o:Object.assign({},o,{amount:"",deposit:"",pay:""});if(JSON.stringify(hay).toLowerCase().indexOf(q)<0)return false}
+    return true;
+  });
+  document.getElementById("orderConflicts").innerHTML=conflictHTML(conflicts());
+  document.getElementById("orderTbl").innerHTML=orderTable(sorted(list),true);
+}
+function fillSelects(){
+  var v=document.getElementById("o_vehicle"),d=document.getElementById("o_driver");
+  v.innerHTML='<option value="">（未派车）</option>'+DB.vehicles.map(function(x){return '<option value="'+x.id+'">'+esc(x.plate)+" "+esc(x.model)+" "+x.seats+"座"+(x.status!=="可用"?"（"+x.status+"）":"")+"</option>"}).join("");
+  d.innerHTML='<option value="">（未派司机）</option>'+DB.drivers.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+(x.status!=="在职"?"（"+x.status+"）":"")+"</option>"}).join("");
+}
+function openOrder(id){
+  fillSelects();
+  var o=id?DB.orders.find(function(x){return x.id===id}):null;
+  document.getElementById("orderDlgTitle").textContent=o?"编辑订单":"新建订单";
+  var f={id:"",date:todayStr(0),time:"09:00",customer:"",contact:"",source:"自有客源",pax:2,route:"",pickup:"",dropoff:"",vehicle:"",driver:"",amount:0,deposit:0,pay:"未付款",status:"待确认",notes:""};
+  if(o)for(var k in f)f[k]=o[k]!=null?o[k]:f[k];
+  ["id","date","time","customer","contact","source","pax","route","pickup","dropoff","vehicle","driver","amount","deposit","pay","status","notes"].forEach(function(k){
+    document.getElementById("o_"+k).value=f[k];
+  });
+  document.getElementById("dlgOrder").showModal();
+}
+document.getElementById("orderForm").addEventListener("submit",function(){
+  var g=function(k){return document.getElementById("o_"+k).value};
+  var o={id:g("id")||uid(),date:g("date"),time:g("time"),customer:g("customer").trim(),contact:g("contact").trim(),
+    source:g("source"),pax:+g("pax")||1,route:g("route").trim(),pickup:g("pickup").trim(),dropoff:g("dropoff").trim(),
+    vehicle:g("vehicle"),driver:g("driver"),amount:+g("amount")||0,deposit:+g("deposit")||0,pay:g("pay"),status:g("status"),notes:g("notes").trim()};
+  if(o.deposit>=o.amount&&o.amount>0)o.pay="已付清";
+  var i=DB.orders.findIndex(function(x){return x.id===o.id});
+  if(i>=0){o.sample=DB.orders[i].sample;DB.orders[i]=o}else DB.orders.push(o);
+  save();renderAll();
+});
+function delOrder(id){
+  var o=DB.orders.find(function(x){return x.id===id});
+  if(!confirm("删除订单「"+(o?o.customer:"")+" "+(o?o.date:"")+"」？"))return;
+  DB.orders=DB.orders.filter(function(x){return x.id!==id});save();renderAll();
+}
+function renderDispatch(){
+  var date=document.getElementById("dDate").value||todayStr(0);
+  document.getElementById("dispatchTitle").textContent=date+" 派车表";
+  var list=sorted(DB.orders.filter(function(o){return o.date===date&&active(o)}));
+  document.getElementById("dispatchConflicts").innerHTML=conflictHTML(conflicts().filter(function(c){return c.a.date===date}));
+  if(!list.length){document.getElementById("dispatchTbl").innerHTML='<div class="empty">当天暂无订单</div>';return}
+  var h="<table><tr><th>时间</th><th>客户</th><th>路线</th><th>车辆</th><th>司机</th><th>状态</th></tr>";
+  list.forEach(function(o){
+    h+="<tr><td class='money'>"+esc(o.time||"—")+"</td><td>"+esc(o.customer)+"（"+esc(o.pax)+"人）<br><small>"+esc(o.contact)+"</small></td>"
+      +"<td>"+esc(o.route)+"<br><small>"+esc(o.pickup)+" → "+esc(o.dropoff)+"</small></td>"
+      +"<td>"+(o.vehicle?esc(vehName(o.vehicle)):"<b style='color:var(--red)'>未派车</b>")+"</td>"
+      +"<td>"+(o.driver?esc(drvName(o.driver)):"<b style='color:var(--red)'>未派司机</b>")+"</td>"
+      +"<td>"+stTag(o.status)+"</td></tr>";
+  });
+  document.getElementById("dispatchTbl").innerHTML=h+"</table>";
+}
+function setDispatchToday(){document.getElementById("dDate").value=todayStr(0);renderDispatch()}
+function renderVehicles(){
+  var h="<table><tr><th>车牌</th><th>车型</th><th>座位</th><th>状态</th><th>操作</th></tr>";
+  DB.vehicles.forEach(function(v){
+    h+="<tr><td>"+esc(v.plate)+(v.sample?'<span class="sample">示例</span>':"")+"</td><td>"+esc(v.model)+"</td><td>"+esc(v.seats)+"座</td><td>"+esc(v.status)+"</td>"
+      +"<td><button class='btn ghost small' onclick=\"openVehicle('"+v.id+"')\">编辑</button> <button class='btn danger small' onclick=\"delVehicle('"+v.id+"')\">删除</button></td></tr>";
+  });
+  document.getElementById("vehicleTbl").innerHTML=DB.vehicles.length?h+"</table>":'<div class="empty">暂无车辆</div>';
+}
+function openVehicle(id){
+  var v=id?DB.vehicles.find(function(x){return x.id===id}):null;
+  document.getElementById("vehicleDlgTitle").textContent=v?"编辑车辆":"新增车辆";
+  document.getElementById("veh_id").value=v?v.id:"";
+  document.getElementById("veh_plate").value=v?v.plate:"";
+  document.getElementById("veh_model").value=v?v.model:"";
+  document.getElementById("veh_seats").value=v?v.seats:7;
+  document.getElementById("veh_status").value=v?v.status:"可用";
+  document.getElementById("dlgVehicle").showModal();
+}
+document.getElementById("vehicleForm").addEventListener("submit",function(){
+  var v={id:document.getElementById("veh_id").value||uid(),plate:document.getElementById("veh_plate").value.trim(),
+    model:document.getElementById("veh_model").value.trim(),seats:+document.getElementById("veh_seats").value||0,
+    status:document.getElementById("veh_status").value};
+  var i=DB.vehicles.findIndex(function(x){return x.id===v.id});
+  if(i>=0){v.sample=DB.vehicles[i].sample;DB.vehicles[i]=v}else DB.vehicles.push(v);
+  save();renderAll();
+});
+function delVehicle(id){
+  if(DB.orders.some(function(o){return o.vehicle===id})&&!confirm("该车辆已被订单引用，删除后订单将显示未派车。确定删除？"))return;
+  DB.vehicles=DB.vehicles.filter(function(x){return x.id!==id});save();renderAll();
+}
+function renderDrivers(){
+  var h="<table><tr><th>姓名</th><th>电话</th><th>驾照</th><th>状态</th><th>操作</th></tr>";
+  DB.drivers.forEach(function(d){
+    h+="<tr><td>"+esc(d.name)+(d.sample?'<span class="sample">示例</span>':"")+"</td><td>"+esc(d.phone)+"</td><td>"+esc(d.license)+"</td><td>"+esc(d.status)+"</td>"
+      +"<td><button class='btn ghost small' onclick=\"openDriver('"+d.id+"')\">编辑</button> <button class='btn danger small' onclick=\"delDriver('"+d.id+"')\">删除</button></td></tr>";
+  });
+  document.getElementById("driverTbl").innerHTML=DB.drivers.length?h+"</table>":'<div class="empty">暂无司机</div>';
+}
+function openDriver(id){
+  var d=id?DB.drivers.find(function(x){return x.id===id}):null;
+  document.getElementById("driverDlgTitle").textContent=d?"编辑司机":"新增司机";
+  document.getElementById("drv_id").value=d?d.id:"";
+  document.getElementById("drv_name").value=d?d.name:"";
+  document.getElementById("drv_phone").value=d?d.phone:"";
+  document.getElementById("drv_license").value=d?d.license:"";
+  document.getElementById("drv_status").value=d?d.status:"在职";
+  document.getElementById("dlgDriver").showModal();
+}
+document.getElementById("driverForm").addEventListener("submit",function(){
+  var d={id:document.getElementById("drv_id").value||uid(),name:document.getElementById("drv_name").value.trim(),
+    phone:document.getElementById("drv_phone").value.trim(),license:document.getElementById("drv_license").value.trim(),
+    status:document.getElementById("drv_status").value};
+  var i=DB.drivers.findIndex(function(x){return x.id===d.id});
+  if(i>=0){d.sample=DB.drivers[i].sample;DB.drivers[i]=d}else DB.drivers.push(d);
+  save();renderAll();
+});
+function delDriver(id){
+  if(DB.orders.some(function(o){return o.driver===id})&&!confirm("该司机已被订单引用，删除后订单将显示未派司机。确定删除？"))return;
+  DB.drivers=DB.drivers.filter(function(x){return x.id!==id});save();renderAll();
+}
+function renderFinance(){
+  if(!isBoss())return;
+  var month=document.getElementById("finMonth").value||todayStr(0).slice(0,7);
+  var list=DB.orders.filter(function(o){return o.date.slice(0,7)===month&&active(o)});
+  var revenue=list.reduce(function(s,o){return s+(+o.amount||0)},0);
+  var received=list.reduce(function(s,o){return s+Math.min(+o.deposit||0,+o.amount||0)},0);
+  var unpaidAll=DB.orders.filter(function(o){return active(o)&&balance(o)>0});
+  document.getElementById("finCards").innerHTML=
+    card(month+" 订单数",list.length+" 单")+card(month+" 营收",yen(revenue))
+    +card(month+" 已收款",yen(received))
+    +'<div class="card"><div class="k">全部未收尾款</div><div class="v red">'+yen(unpaidAll.reduce(function(s,o){return s+balance(o)},0))+"</div></div>";
+  var srcs=["自有客源","平台单","同行派单"],cls={"自有客源":"","平台单":"blue","同行派单":"gold"};
+  document.getElementById("finSource").innerHTML=srcs.map(function(s){
+    var sub=list.filter(function(o){return o.source===s});
+    var amt=sub.reduce(function(x,o){return x+(+o.amount||0)},0);
+    var pct=revenue?Math.round(amt/revenue*100):0;
+    return '<div class="bar-row"><span class="lb">'+s+'</span><span class="bar"><i class="'+cls[s]+'" style="width:'+pct+'%"></i></span><span class="money">'+yen(amt)+" · "+sub.length+"单 · "+pct+"%</span></div>";
+  }).join("")+'<p style="color:var(--mut);margin-top:10px;font-size:12px">自有客源占比越高，利润越不被派单方压缩。目标是把自有客源做成主要收入。</p>';
+  document.getElementById("finUnpaid").innerHTML=orderTable(sorted(unpaidAll),true);
+}
+function download(name,content,type){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type}));
+  a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
+function exportJSON(){if(!isBoss())return;download("oktravel-ledger-"+todayStr(0)+".json",JSON.stringify(DB,null,2),"application/json")}
+function importJSON(input){
+  var f=input.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(!d.orders||!d.vehicles||!d.drivers)throw new Error("格式不对");
+      if(!confirm("导入将覆盖当前全部数据，确定？"))return;
+      DB=d;save();renderAll();alert("导入成功");
+    }catch(e){alert("导入失败："+e.message)}
+    input.value="";
+  };
+  r.readAsText(f);
+}
+function exportCSV(){if(!isBoss())return;
+  var head=["日期","时间","客户","联系方式","来源","人数","路线","上车","下车","车辆","司机","金额","定金","尾款","付款状态","订单状态","备注"];
+  var q=function(s){return '"'+String(s==null?"":s).replace(/"/g,'""')+'"'};
+  var rows=sorted(DB.orders).map(function(o){
+    return [o.date,o.time,o.customer,o.contact,o.source,o.pax,o.route,o.pickup,o.dropoff,vehName(o.vehicle),drvName(o.driver),o.amount,o.deposit,balance(o),o.pay,o.status,o.notes].map(q).join(",");
+  });
+  download("oktravel-orders-"+todayStr(0)+".csv","\ufeff"+head.map(q).join(",")+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
+}
+function closeDlg(id){document.getElementById(id).close()}
+function renderAll(){renderDash();renderOrders();renderDispatch();renderVehicles();renderDrivers();renderFinance()}
+document.getElementById("nav").addEventListener("click",function(e){
+  if(e.target.tagName!=="BUTTON")return;
+  if(!isBoss()&&e.target.dataset.v==="finance")return;
+  document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b===e.target)});
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+e.target.dataset.v)});
+});
+document.getElementById("dDate").value=todayStr(0);
+document.getElementById("finMonth").value=todayStr(0).slice(0,7);
+applyMode();
+renderAll();
+</script>
+</body>
+</html>
