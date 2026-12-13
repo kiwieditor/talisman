@@ -178,6 +178,13 @@ body.emp .boss-only{display:none!important}
   <div class="foot"><button type="button" class="btn ghost" onclick="closeDlg('dlgDriver')">取消</button><button type="submit" class="btn">保存</button></div>
 </form></dialog>
 
+<dialog id="dlgNotify"><div class="dlg">
+  <h3>通知司机</h3>
+  <p id="notifyText" style="white-space:pre-wrap;background:#f7f5f0;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;line-height:1.7"></p>
+  <p style="color:var(--mut);font-size:12px;margin-top:10px" id="notifyHint"></p>
+  <div class="foot"><button type="button" class="btn ghost" onclick="closeDlg('dlgNotify')">关闭</button><button type="button" class="btn" onclick="notifySend('line')">LINE 发送</button><button type="button" class="btn" onclick="notifySend('wa')">WhatsApp</button><button type="button" class="btn" onclick="notifySend('sms')">短信</button></div>
+</div></dialog>
+
 <script>
 "use strict";
 var KEY="oktravel-ledger-v1";
@@ -271,7 +278,7 @@ function orderTable(list,actions){
       +(isBoss()?"<td class='money'>"+yen(o.amount)+"<br><small>定金 "+yen(o.deposit)+"</small></td>"
       +"<td class='money'>"+(balance(o)>0?"<b style='color:var(--red)'>"+yen(balance(o))+"</b>":"—")+"</td>"
       +"<td>"+payTag(o.pay)+"</td>":"")+"<td>"+stTag(o.status)+"</td>"
-      +(actions?"<td style='white-space:nowrap'><button class='btn ghost small' onclick=\"openOrder('"+o.id+"')\">编辑</button> <button class='btn danger small' onclick=\"delOrder('"+o.id+"')\">删除</button></td>":"")
+      +(actions?"<td style='white-space:nowrap'>"+(o.driver?"<button class='btn ghost small' onclick=\"notifyOrder('"+o.id+"')\">通知司机</button> ":"")+"<button class='btn ghost small' onclick=\"openOrder('"+o.id+"')\">编辑</button> <button class='btn danger small' onclick=\"delOrder('"+o.id+"')\">删除</button></td>":"")
       +"</tr>";
   });
   return h+"</table>";
@@ -351,13 +358,13 @@ function renderDispatch(){
   var list=sorted(DB.orders.filter(function(o){return o.date===date&&active(o)}));
   document.getElementById("dispatchConflicts").innerHTML=conflictHTML(conflicts().filter(function(c){return c.a.date===date}));
   if(!list.length){document.getElementById("dispatchTbl").innerHTML='<div class="empty">当天暂无订单</div>';return}
-  var h="<table><tr><th>时间</th><th>客户</th><th>路线</th><th>车辆</th><th>司机</th><th>状态</th></tr>";
+  var h="<table><tr><th>时间</th><th>客户</th><th>路线</th><th>车辆</th><th>司机</th><th>状态</th><th>通知</th></tr>";
   list.forEach(function(o){
     h+="<tr><td class='money'>"+esc(o.time||"—")+"</td><td>"+esc(o.customer)+"（"+esc(o.pax)+"人）<br><small>"+esc(o.contact)+"</small></td>"
       +"<td>"+esc(o.route)+"<br><small>"+esc(o.pickup)+" → "+esc(o.dropoff)+"</small></td>"
       +"<td>"+(o.vehicle?esc(vehName(o.vehicle)):"<b style='color:var(--red)'>未派车</b>")+"</td>"
       +"<td>"+(o.driver?esc(drvName(o.driver)):"<b style='color:var(--red)'>未派司机</b>")+"</td>"
-      +"<td>"+stTag(o.status)+"</td></tr>";
+      +"<td>"+stTag(o.status)+"</td><td>"+(o.driver?"<button class='btn ghost small' onclick=\"notifyOrder('"+o.id+"')\">通知司机</button>":"—")+"</td></tr>";
   });
   document.getElementById("dispatchTbl").innerHTML=h+"</table>";
 }
@@ -471,6 +478,28 @@ function exportCSV(){if(!isBoss())return;
   download("oktravel-orders-"+todayStr(0)+".csv","\ufeff"+head.map(q).join(",")+"\n"+rows.join("\n"),"text/csv;charset=utf-8");
 }
 function closeDlg(id){document.getElementById(id).close()}
+var NOTIFY_ORDER=null;
+function notifyText(o){
+  return "【OK Travel 派单】\n日期："+o.date+" "+(o.time||"")+"\n客户："+o.customer+"（"+o.pax+"人）\n路线："+o.route+"\n上车："+o.pickup+"\n下车："+o.dropoff+"\n联系方式："+o.contact;
+}
+function notifyOrder(id){
+  var o=DB.orders.find(function(x){return x.id===id});if(!o)return;
+  NOTIFY_ORDER=o;
+  document.getElementById("notifyText").textContent=notifyText(o);
+  var d=DB.drivers.find(function(x){return x.id===o.driver});
+  document.getElementById("notifyHint").textContent=d?("司机："+d.name+" "+(d.phone||"（未填电话）")):"未派司机";
+  document.getElementById("dlgNotify").showModal();
+}
+function notifySend(ch){
+  var o=NOTIFY_ORDER;if(!o)return;
+  var txt=notifyText(o);
+  var d=DB.drivers.find(function(x){return x.id===o.driver});
+  var phone=d?d.phone.replace(/[^0-9]/g,""):"";
+  if(phone&&phone.charAt(0)==="0")phone="81"+phone.slice(1);
+  if(ch==="line"){window.open("https://line.me/R/share?text="+encodeURIComponent(txt),"_blank")}
+  else if(ch==="wa"){if(!phone){alert("该司机未填电话，无法用 WhatsApp 发送");return}window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(txt),"_blank")}
+  else{if(!phone){alert("该司机未填电话，无法发短信");return}window.location.href="sms:+"+phone+"?&body="+encodeURIComponent(txt)}
+}
 function renderAll(){renderDash();renderOrders();renderDispatch();renderVehicles();renderDrivers();renderFinance()}
 document.getElementById("nav").addEventListener("click",function(e){
   if(e.target.tagName!=="BUTTON")return;
