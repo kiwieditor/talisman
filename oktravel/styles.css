@@ -121,12 +121,17 @@ nav.main a:hover,nav.main a.active{color:var(--green)}
 .guide-teaser h3{font-size:23px;margin-bottom:8px}
 .guide-teaser p{font-size:15px;color:var(--muted);margin-bottom:14px}
 article.guide{max-width:720px}
-article.guide h2{font-size:32px;margin:56px 0 16px}
-article.guide h2:first-of-type{margin-top:0}
+article.guide h2{font-size:40px;margin:0 0 16px}
+article.guide h3{font-size:24px;margin:48px 0 12px}
 article.guide p{margin-bottom:18px;color:#33413a}
 article.guide .lede{font-size:19px;color:var(--muted)}
+.guide-fig{margin:0 0 40px}
+.guide-fig img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.guide-fig figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+.guide-back{margin-top:40px}
 .guide-index{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-bottom:64px}
 .guide-index a{display:block;border-top:1px solid var(--line);padding-top:20px}
+.guide-index img{aspect-ratio:16/9;object-fit:cover;width:100%;margin-bottom:16px}
 .guide-index a:hover h3{color:var(--green2)}
 .guide-index h3{font-size:22px;margin-bottom:6px}
 .guide-index p{font-size:14px;color:var(--muted)}
@@ -184,6 +189,6 @@ html[lang="en"] .i18n-zh{display:none}
   .trust-strip{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr 1fr}
   .frow{grid-template-columns:1fr}
-  nav.main{display:none}
+  nav.main a{display:none}
   .foot-grid{grid-template-columns:1fr}
 }
