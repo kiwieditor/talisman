@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500&family=Inter:wght@400;500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<title>Routes — OK Travel International</title>
+</head>
+<body>
+<header class="site">
+  <div class="header-in">
+    <a class="logo" href="index.html">OK TRAVEL<small>INTERNATIONAL · KANSAI</small></a>
+    <nav class="main">
+      <a href="routes.html" data-nav="routes" class="active" data-i18n="nav_routes">Routes</a>
+      <a href="guides.html" data-nav="guides" data-i18n="nav_guides">Guides</a>
+      <a href="about.html" data-nav="about" data-i18n="nav_about">About</a>
+      <a href="contact.html" data-nav="contact" data-i18n="nav_contact">Enquire</a>
+      <button class="langbtn" onclick="toggleLang()">中文</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="page-hero">
+  <div class="kicker">OK TRAVEL</div>
+  <h1 data-i18n="routes_h">Routes &amp; prices</h1>
+  <p data-i18n="routes_p">Private car, driver included. Prices are per vehicle, not per person. Every route can be booked on Viator or Klook, or by enquiry.</p>
+</div>
+<section class="tight">
+  <div id="routeList"></div>
+  <p class="route-note" data-i18n="routes_note">Prices are per vehicle for 10 hours. Overtime <b>¥5,000 / hour</b> (under 10 seats). Late night 22:00–6:00 + <b>¥2,000</b>.</p>
+</section>
+</main>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <h4>OK TRAVEL INTERNATIONAL</h4>
+      <p data-i18n="foot1">Kansai private car charter &amp; custom tours.<br>Osaka, Japan</p>
+    </div>
+    <div>
+      <h4 data-i18n="foot2h">Company</h4>
+      <p data-i18n="foot2">Company name, address and travel registration number to be added once confirmed.</p>
+    </div>
+    <div>
+      <h4 data-i18n="foot3h">Contact</h4>
+      <p data-i18n="foot3">Enquiries via the form on the Contact page.<br>We reply within 24 hours.</p>
+    </div>
+  </div>
+  <p class="copy">© 2026 OK Travel International. All rights reserved.</p>
+</footer>
+<script src="i18n.js"></script>
+</body>
+</html>
